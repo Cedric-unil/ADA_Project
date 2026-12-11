@@ -199,6 +199,7 @@ def test_running_the_stages_twice_gives_identical_outputs(reduced: Reduced) -> N
         "tables/pca_variance.csv",
         "tables/gmm_bic.csv",
         "tables/cluster_agreement.csv",
+        "tables/label_overlap.csv",
         "outputs/cluster_assignments.csv",
         "tables/cv_results.csv",
         "tables/cv_seed_gaps.csv",
@@ -222,6 +223,7 @@ def test_unsupervised_stage_reads_only_training_cuts(reduced: Reduced) -> None:
     clusters = pd.read_csv(reduced.outputs / "cluster_assignments.csv", dtype={"cut_id": str})
     agreement = pd.read_csv(reduced.tables / "cluster_agreement.csv")
     bic = pd.read_csv(reduced.tables / "gmm_bic.csv")
+    overlap = pd.read_csv(reduced.tables / "label_overlap.csv")
 
     # Every training cut gets a cluster, and no test cut does.
     assert sorted(clusters["cut_id"]) == sorted(meta.loc[meta["split"] == "train", "cut_id"])
@@ -231,6 +233,11 @@ def test_unsupervised_stage_reads_only_training_cuts(reduced: Reduced) -> None:
         "Native sample rate",
     ]
     assert bic["K"].tolist() == [2, 3, 4]
+    assert overlap[["First", "Second"]].values.tolist() == [
+        ["Species", "Recording year"],
+        ["Species", "Native sample rate"],
+        ["Recording year", "Native sample rate"],
+    ]
     assert clusters["cluster"].nunique() <= bic.loc[bic["BIC"].idxmin(), "K"]
     assert set(clusters["recording_year"]) <= set(range(1960, 1973))
 

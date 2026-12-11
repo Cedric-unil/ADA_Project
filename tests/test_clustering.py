@@ -8,6 +8,7 @@ from ecoacoustics.clustering import (
     agreement,
     fit_pca,
     gmm_by_bic,
+    overlap_between_labellings,
     recording_year,
     variance_explained,
 )
@@ -97,3 +98,36 @@ def test_ami_corrects_nmi_for_chance() -> None:
     assert row["NMI"] > 0.2
     assert abs(row["AMI"]) < 0.05
     assert abs(row["ARI"]) < 0.05
+
+
+def test_overlap_compares_every_pair_of_labellings_once() -> None:
+    rng = np.random.default_rng(0)
+    species = rng.integers(0, 5, size=200)
+    labellings = {
+        "Species": species,
+        "Same as species, renamed": species + 10,
+        "Unrelated": rng.integers(0, 5, size=200),
+    }
+
+    table = overlap_between_labellings(labellings)
+
+    assert table[["First", "Second"]].values.tolist() == [
+        ["Species", "Same as species, renamed"],
+        ["Species", "Unrelated"],
+        ["Same as species, renamed", "Unrelated"],
+    ]
+    assert table.loc[0, ["ARI", "NMI", "AMI"]].tolist() == pytest.approx([1.0, 1.0, 1.0])
+    assert abs(table.loc[1, "ARI"]) < 0.05
+    assert abs(table.loc[1, "AMI"]) < 0.05
+
+
+def test_overlap_scores_do_not_depend_on_the_order_of_a_pair() -> None:
+    rng = np.random.default_rng(1)
+    a, b = rng.integers(0, 4, size=100), rng.integers(0, 6, size=100)
+
+    forwards = overlap_between_labellings({"A": a, "B": b}).iloc[0]
+    backwards = overlap_between_labellings({"B": b, "A": a}).iloc[0]
+
+    assert forwards[["ARI", "NMI", "AMI"]].tolist() == pytest.approx(
+        backwards[["ARI", "NMI", "AMI"]].tolist()
+    )

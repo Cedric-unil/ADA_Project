@@ -95,6 +95,7 @@ Stage 04 asks whether clusters found without labels recover species (hypothesis 
 - The 52 clip-level statistics are standardised and reduced by PCA to the fewest components that explain 95% of the variance (32 of the 52). The scaler and the PCA are fitted on the training cuts. `results/tables/pca_variance` lists every component.
 - A Gaussian mixture with diagonal covariance is fitted for every number of clusters from 2 to 40, each keeping the best of 5 starting points from the seed in `config.yaml`. The number with the lowest BIC is kept (`results/tables/gmm_bic`).
 - The clusters are compared with three labellings of the same cuts: species, recording year, and native sample rate, a proxy for the recording equipment (`results/tables/cluster_agreement`). Agreement is measured by ARI, NMI and AMI. ARI and AMI are corrected for chance, so random clusters score 0. NMI is not, so it grows with the number of categories (23 species, 35 years, 24 sample rates); AMI makes the three labellings comparable. NMI and AMI use the arithmetic mean of the two entropies.
+- The three labellings overlap (every fin whale cut, for example, was recorded at 600 Hz), so `results/tables/label_overlap` compares them with each other, with the same three scores and no clustering. Clusters that match one labelling partly match any labelling that overlaps with it.
 - `results/outputs/cluster_assignments.csv` gives each training cut's cluster and first two principal components.
 
 ## How the models are compared

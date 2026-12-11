@@ -128,7 +128,9 @@ function makes the stage depend on every section. Run history and logs live in
    against the native sample rate, a proxy for equipment (decided 11 Dec 2026). **AMI added
    (11 Dec 2026):** NMI is not corrected for chance and grows with the number of categories (23
    species, 35 years, 24 sample rates among the training cuts); AMI is, like ARI, so it makes the
-   three comparable. NMI and AMI use arithmetic averaging. Implemented in
+   three comparable. NMI and AMI use arithmetic averaging. **Overlap table (added 11 Dec 2026):**
+   the three labellings are also compared with each other (`label_overlap`), because they are
+   confounded; the cluster scores cannot be read without it. Implemented in
    `code/04_unsupervised.ipynb` with `src/ecoacoustics/clustering.py`.
 4. **Baselines (6):** chance (~1/number of classes), majority class, and multinomial logistic
    regression on time-averaged features. All computed in code, never typed in.

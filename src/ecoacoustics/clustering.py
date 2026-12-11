@@ -4,11 +4,14 @@
 Each cut is described by its 52 clip-level statistics. They are standardised and reduced by PCA,
 and a Gaussian mixture groups the cuts into clusters, its number of clusters chosen by BIC. The
 clusters are then compared with three labellings of the same cuts: species, recording year and
-native sample rate, a proxy for the recording equipment.
+native sample rate, a proxy for the recording equipment. The three labellings are also compared
+with each other, because they overlap: that overlap is needed to read the cluster scores.
 
 Stage 04 passes only training cuts to these functions, so the test set is never read. Every
 function fits on exactly the rows it is given.
 """
+
+from itertools import combinations
 
 import numpy as np
 import pandas as pd
@@ -99,3 +102,19 @@ def agreement(clusters: np.ndarray, labellings: dict[str, np.ndarray]) -> pd.Dat
             for name, labels in labellings.items()
         ]
     )
+
+
+def overlap_between_labellings(labellings: dict[str, np.ndarray]) -> pd.DataFrame:
+    """ARI, NMI and AMI between every pair of labellings of the same cuts.
+
+    This shows how far the labellings overlap with each other, without any clustering: if
+    species and recording year largely agree, clusters that match one will partly match the other
+    too. All three scores are symmetric, so each pair appears once, in the order given.
+    """
+    rows = []
+    for (first, first_labels), (second, second_labels) in combinations(labellings.items(), 2):
+        scores = agreement(first_labels, {second: second_labels}).iloc[0]
+        rows.append(
+            {"First": first, "Second": second, **scores[["ARI", "NMI", "AMI"]].to_dict()}
+        )
+    return pd.DataFrame(rows)
