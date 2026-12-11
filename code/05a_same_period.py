@@ -1,5 +1,5 @@
 # Generated with Claude Code (Anthropic): stage 05a, the same-period sensitivity check.
-"""Stage 05a: check, on training data only, how much tapes sharing their first two digits help."""
+"""Stage 05a: check, on training data only, how much tapes from the same recording year help."""
 
 import json
 
@@ -33,8 +33,8 @@ def main() -> None:
 
     scored = comparable_cuts(y, tapes)
     logger.info(
-        "Scoring %d of %d training cuts: the %d of %d species whose tapes have at least two values "
-        "of the first two digits. C = %s",
+        "Scoring %d of %d training cuts: the %d of %d species whose tapes come from at least two "
+        "recording years. C = %s",
         scored.sum(),
         len(y),
         len(set(y[scored].tolist())),

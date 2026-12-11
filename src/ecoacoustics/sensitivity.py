@@ -1,21 +1,21 @@
 # Generated with Claude Code (Anthropic): the same-period sensitivity check on training data.
-"""How much do tapes that share their first two digits help, beyond simply being more data?
+"""How much do tapes from the same recording year help, beyond simply being more data?
 
-Whole tapes are kept apart in every split, but tapes with close numbers may come from the same
-period, trip or equipment. The first two digits of a tape number are only possibly its recording
-year, which is unconfirmed, so this module speaks of tapes that share their first two digits.
+Whole tapes are kept apart in every split, but tapes from the same period may share a trip or
+equipment. The first two digits of a tape number are the year of the original recording (WHOI
+Technical Report 92-31), so tapes that share them were recorded in the same year.
 
 Each tape is held out in turn. A logistic regression on whole-cut statistics predicts its cuts
 after training on one of three sets of tapes:
 
 - every other tape;
-- every other tape except those sharing its first two digits;
+- every other tape except those from its recording year;
 - every other tape except the same number of tapes, of the same kinds (sharing a species with the
-  held-out tape or not), chosen at random whatever their first two digits, repeated several times.
+  held-out tape or not), chosen at random whatever their year, repeated several times.
 
 The last two sets leave the same number of tapes of each kind, so a gap between them does not come
-from having fewer tapes. Scores cover the species whose tapes have at least two different values
-of the first two digits, because the others have nothing left to train on in the second set.
+from having fewer tapes. Scores cover the species whose tapes come from at least two recording
+years, because the others have nothing left to train on in the second set.
 
 Only training rows may be passed in: this check is not allowed to see the test set.
 """
@@ -28,22 +28,22 @@ from ecoacoustics.models import fit_predict_logistic
 
 ALL_OTHER_TAPES = "All other tapes"
 RANDOM_DROP = "Same number of tapes dropped at random"
-SHARED_DIGITS_DROP = "Tapes sharing the first two digits dropped"
+SHARED_DIGITS_DROP = "Tapes from the same recording year dropped"
 
 
 def first_two_digits(tapes: np.ndarray) -> np.ndarray:
-    """The first two digits of each tape number."""
+    """The first two digits of each tape number: the year of the original recording."""
     return np.array([tape[:2] for tape in tapes])
 
 
 def comparable_cuts(y: np.ndarray, tapes: np.ndarray) -> np.ndarray:
-    """Which cuts belong to a species whose tapes have at least two values of the first digits."""
+    """Which cuts belong to a species whose tapes come from at least two recording years."""
     values = pd.Series(first_two_digits(tapes)).groupby(y).nunique()
     return np.isin(y, values[values >= 2].index.to_numpy())
 
 
 def tapes_sharing_digits(tape: str, species_on: dict[str, set[int]]) -> list[str]:
-    """The other tapes with the same first two digits as ``tape``."""
+    """The other tapes from the same recording year as ``tape`` (same first two digits)."""
     return [other for other in species_on if other != tape and other[:2] == tape[:2]]
 
 
@@ -118,7 +118,7 @@ def same_period_check(
 
 
 def validation_overlap(y: np.ndarray, tapes: np.ndarray, folds: np.ndarray) -> pd.DataFrame:
-    """How many validation cuts have a training tape of the same species and first two digits.
+    """How many validation cuts have a training tape of the same species and recording year.
 
     A one-row table, computed over the cross-validation folds of the training cuts.
     """
@@ -133,7 +133,7 @@ def validation_overlap(y: np.ndarray, tapes: np.ndarray, folds: np.ndarray) -> p
         [
             {
                 "Validation cuts": len(y),
-                "With a training tape of the same species and first two digits": matching,
+                "With a training tape of the same species and recording year": matching,
                 "Share (%)": 100 * matching / len(y),
             }
         ]
