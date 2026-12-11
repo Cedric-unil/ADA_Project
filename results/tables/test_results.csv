@@ -1,0 +1,29 @@
+Data,Species,Model,Macro-F1,Macro-F1 SD,Macro-F1 lowest,Macro-F1 highest,Accuracy,Accuracy SD
+All cuts,All species,Chance,0.038255477297648825,,,,0.04274876847290641,
+All cuts,All species,Majority class,0.007442224833529181,,,,0.09359605911330049,
+All cuts,All species,Sample rate only,0.261338212991798,,,,0.33004926108374383,
+All cuts,All species,Logistic regression (whole cuts),0.3340694139710919,,,,0.37438423645320196,
+All cuts,All species,Logistic regression (windows),0.3703938812090306,,,,0.41379310344827586,
+All cuts,All species,LSTM (shuffled frames),0.2970211836985576,0.02290038989543846,0.26209192853034124,0.3315082380460988,0.3733990147783251,0.034739834592073277
+All cuts,All species,LSTM,0.2790101106081866,0.053847546785327896,0.16807633685864648,0.3594766452363083,0.358128078817734,0.05045354730667731
+All cuts,Without Bearded Seal and Long-Finned Pilot Whale,Chance,0.04061015862934019,,,,0.0431937172774869,
+All cuts,Without Bearded Seal and Long-Finned Pilot Whale,Majority class,0.008616780045351474,,,,0.09947643979057591,
+All cuts,Without Bearded Seal and Long-Finned Pilot Whale,Sample rate only,0.28622756661006443,,,,0.3507853403141361,
+All cuts,Without Bearded Seal and Long-Finned Pilot Whale,Logistic regression (whole cuts),0.352743733649066,,,,0.387434554973822,
+All cuts,Without Bearded Seal and Long-Finned Pilot Whale,Logistic regression (windows),0.36220765976710906,,,,0.41361256544502617,
+All cuts,Without Bearded Seal and Long-Finned Pilot Whale,LSTM (shuffled frames),0.31022877276508776,0.025478062667153217,0.2693631920522677,0.34959580161847115,0.36387434554973824,0.03761302279625184
+All cuts,Without Bearded Seal and Long-Finned Pilot Whale,LSTM,0.2904603256615326,0.05643491340914684,0.17289814242195195,0.37289085421306223,0.3492146596858639,0.0503423099297413
+Cuts at 16000 Hz or more,All species,Chance,0.05098864383859328,,,,0.05605294117647059,
+Cuts at 16000 Hz or more,All species,Majority class,0.011169900058788948,,,,0.11176470588235295,
+Cuts at 16000 Hz or more,All species,Sample rate only,0.195224826259309,,,,0.2411764705882353,
+Cuts at 16000 Hz or more,All species,Logistic regression (whole cuts),0.310773016570118,,,,0.35294117647058826,
+Cuts at 16000 Hz or more,All species,Logistic regression (windows),0.31158962806526647,,,,0.3588235294117647,
+Cuts at 16000 Hz or more,All species,LSTM (shuffled frames),0.27823990333119675,0.0303470300066989,0.22452233980011757,0.31897183090392084,0.3358823529411765,0.036202896984856285
+Cuts at 16000 Hz or more,All species,LSTM,0.24930607650807826,0.029550437771190357,0.213323021347318,0.29212913497734705,0.3023529411764706,0.030903354203679297
+Cuts at 16000 Hz or more,Without Bearded Seal and Long-Finned Pilot Whale,Chance,0.05158341867887259,,,,0.05560248447204969,
+Cuts at 16000 Hz or more,Without Bearded Seal and Long-Finned Pilot Whale,Majority class,0.01241830065359477,,,,0.11801242236024845,
+Cuts at 16000 Hz or more,Without Bearded Seal and Long-Finned Pilot Whale,Sample rate only,0.20670863956868013,,,,0.2546583850931677,
+Cuts at 16000 Hz or more,Without Bearded Seal and Long-Finned Pilot Whale,Logistic regression (whole cuts),0.32034262980554534,,,,0.35403726708074534,
+Cuts at 16000 Hz or more,Without Bearded Seal and Long-Finned Pilot Whale,Logistic regression (windows),0.3179754707143819,,,,0.35403726708074534,
+Cuts at 16000 Hz or more,Without Bearded Seal and Long-Finned Pilot Whale,LSTM (shuffled frames),0.27561448059561017,0.032996404864502324,0.2146903205726735,0.32375377409979483,0.3173913043478261,0.038561597673192394
+Cuts at 16000 Hz or more,Without Bearded Seal and Long-Finned Pilot Whale,LSTM,0.24949602526375605,0.027261426381009393,0.2168425389372305,0.2860801978449037,0.2875776397515528,0.023975477100147555

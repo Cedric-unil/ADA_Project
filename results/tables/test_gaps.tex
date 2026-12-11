@@ -1,0 +1,18 @@
+\begin{tabular}{lllllrrrrlrrr}
+\toprule
+Data & Species & Comparison & Question & Primary & Macro-F1 gap & CI low & CI high & Share of resamples with first model better & Verdict & Gap SD across seeds & Lowest gap across seeds & Highest gap across seeds \\
+\midrule
+All cuts & All species & LSTM minus Logistic regression (windows) & Order and model, same windows & No & -0.091 & -0.194 & -0.007 & 0.015 & Logistic regression (windows) better & 0.054 & -0.202 & -0.011 \\
+All cuts & All species & LSTM minus Logistic regression (whole cuts) & H1 as stated & Yes & -0.055 & -0.149 & 0.043 & 0.120 & Inconclusive & 0.054 & -0.166 & 0.025 \\
+All cuts & All species & LSTM minus LSTM (shuffled frames) & Order alone & No & -0.018 & -0.037 & -0.001 & 0.021 & LSTM (shuffled frames) better & 0.042 & -0.100 & 0.049 \\
+All cuts & Without Bearded Seal and Long-Finned Pilot Whale & LSTM minus Logistic regression (windows) & Order and model, same windows & No & -0.072 & -0.160 & -0.008 & 0.015 & Logistic regression (windows) better & 0.056 & -0.189 & 0.011 \\
+All cuts & Without Bearded Seal and Long-Finned Pilot Whale & LSTM minus Logistic regression (whole cuts) & H1 as stated & No & -0.062 & -0.164 & 0.023 & 0.082 & Inconclusive & 0.056 & -0.180 & 0.020 \\
+All cuts & Without Bearded Seal and Long-Finned Pilot Whale & LSTM minus LSTM (shuffled frames) & Order alone & No & -0.020 & -0.038 & 0.001 & 0.032 & Practically equivalent & 0.045 & -0.107 & 0.042 \\
+Cuts at 16000 Hz or more & All species & LSTM minus Logistic regression (windows) & Order and model, same windows & No & -0.062 & -0.149 & 0.034 & 0.109 & Inconclusive & 0.030 & -0.098 & -0.019 \\
+Cuts at 16000 Hz or more & All species & LSTM minus Logistic regression (whole cuts) & H1 as stated & No & -0.061 & -0.154 & 0.045 & 0.144 & Inconclusive & 0.030 & -0.097 & -0.019 \\
+Cuts at 16000 Hz or more & All species & LSTM minus LSTM (shuffled frames) & Order alone & No & -0.029 & -0.055 & -0.007 & 0.004 & LSTM (shuffled frames) better & 0.035 & -0.065 & 0.037 \\
+Cuts at 16000 Hz or more & Without Bearded Seal and Long-Finned Pilot Whale & LSTM minus Logistic regression (windows) & Order and model, same windows & No & -0.068 & -0.157 & 0.031 & 0.086 & Inconclusive & 0.027 & -0.101 & -0.032 \\
+Cuts at 16000 Hz or more & Without Bearded Seal and Long-Finned Pilot Whale & LSTM minus Logistic regression (whole cuts) & H1 as stated & No & -0.071 & -0.164 & 0.036 & 0.119 & Inconclusive & 0.027 & -0.104 & -0.034 \\
+Cuts at 16000 Hz or more & Without Bearded Seal and Long-Finned Pilot Whale & LSTM minus LSTM (shuffled frames) & Order alone & No & -0.026 & -0.048 & -0.004 & 0.013 & LSTM (shuffled frames) better & 0.034 & -0.056 & 0.041 \\
+\bottomrule
+\end{tabular}

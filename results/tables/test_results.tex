@@ -1,0 +1,34 @@
+\begin{tabular}{lllrrrrrr}
+\toprule
+Data & Species & Model & Macro-F1 & Macro-F1 SD & Macro-F1 lowest & Macro-F1 highest & Accuracy & Accuracy SD \\
+\midrule
+All cuts & All species & Chance & 0.038 & -- & -- & -- & 0.043 & -- \\
+All cuts & All species & Majority class & 0.007 & -- & -- & -- & 0.094 & -- \\
+All cuts & All species & Sample rate only & 0.261 & -- & -- & -- & 0.330 & -- \\
+All cuts & All species & Logistic regression (whole cuts) & 0.334 & -- & -- & -- & 0.374 & -- \\
+All cuts & All species & Logistic regression (windows) & 0.370 & -- & -- & -- & 0.414 & -- \\
+All cuts & All species & LSTM (shuffled frames) & 0.297 & 0.023 & 0.262 & 0.332 & 0.373 & 0.035 \\
+All cuts & All species & LSTM & 0.279 & 0.054 & 0.168 & 0.359 & 0.358 & 0.050 \\
+All cuts & Without Bearded Seal and Long-Finned Pilot Whale & Chance & 0.041 & -- & -- & -- & 0.043 & -- \\
+All cuts & Without Bearded Seal and Long-Finned Pilot Whale & Majority class & 0.009 & -- & -- & -- & 0.099 & -- \\
+All cuts & Without Bearded Seal and Long-Finned Pilot Whale & Sample rate only & 0.286 & -- & -- & -- & 0.351 & -- \\
+All cuts & Without Bearded Seal and Long-Finned Pilot Whale & Logistic regression (whole cuts) & 0.353 & -- & -- & -- & 0.387 & -- \\
+All cuts & Without Bearded Seal and Long-Finned Pilot Whale & Logistic regression (windows) & 0.362 & -- & -- & -- & 0.414 & -- \\
+All cuts & Without Bearded Seal and Long-Finned Pilot Whale & LSTM (shuffled frames) & 0.310 & 0.025 & 0.269 & 0.350 & 0.364 & 0.038 \\
+All cuts & Without Bearded Seal and Long-Finned Pilot Whale & LSTM & 0.290 & 0.056 & 0.173 & 0.373 & 0.349 & 0.050 \\
+Cuts at 16000 Hz or more & All species & Chance & 0.051 & -- & -- & -- & 0.056 & -- \\
+Cuts at 16000 Hz or more & All species & Majority class & 0.011 & -- & -- & -- & 0.112 & -- \\
+Cuts at 16000 Hz or more & All species & Sample rate only & 0.195 & -- & -- & -- & 0.241 & -- \\
+Cuts at 16000 Hz or more & All species & Logistic regression (whole cuts) & 0.311 & -- & -- & -- & 0.353 & -- \\
+Cuts at 16000 Hz or more & All species & Logistic regression (windows) & 0.312 & -- & -- & -- & 0.359 & -- \\
+Cuts at 16000 Hz or more & All species & LSTM (shuffled frames) & 0.278 & 0.030 & 0.225 & 0.319 & 0.336 & 0.036 \\
+Cuts at 16000 Hz or more & All species & LSTM & 0.249 & 0.030 & 0.213 & 0.292 & 0.302 & 0.031 \\
+Cuts at 16000 Hz or more & Without Bearded Seal and Long-Finned Pilot Whale & Chance & 0.052 & -- & -- & -- & 0.056 & -- \\
+Cuts at 16000 Hz or more & Without Bearded Seal and Long-Finned Pilot Whale & Majority class & 0.012 & -- & -- & -- & 0.118 & -- \\
+Cuts at 16000 Hz or more & Without Bearded Seal and Long-Finned Pilot Whale & Sample rate only & 0.207 & -- & -- & -- & 0.255 & -- \\
+Cuts at 16000 Hz or more & Without Bearded Seal and Long-Finned Pilot Whale & Logistic regression (whole cuts) & 0.320 & -- & -- & -- & 0.354 & -- \\
+Cuts at 16000 Hz or more & Without Bearded Seal and Long-Finned Pilot Whale & Logistic regression (windows) & 0.318 & -- & -- & -- & 0.354 & -- \\
+Cuts at 16000 Hz or more & Without Bearded Seal and Long-Finned Pilot Whale & LSTM (shuffled frames) & 0.276 & 0.033 & 0.215 & 0.324 & 0.317 & 0.039 \\
+Cuts at 16000 Hz or more & Without Bearded Seal and Long-Finned Pilot Whale & LSTM & 0.249 & 0.027 & 0.217 & 0.286 & 0.288 & 0.024 \\
+\bottomrule
+\end{tabular}

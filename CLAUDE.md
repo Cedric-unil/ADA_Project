@@ -314,7 +314,7 @@ The paper is not written yet, so what it must say is listed here.
 - Scalers/PCA are fitted on training indices only (PCA: `tests/test_clustering.py`), and stage 04
   writes clusters for training cuts only (`tests/test_stage_rerun.py`).
 - Feature shapes are as expected for a known clip length.
-- Running a stage twice with the same seed gives identical outputs. Stage 05 takes about 18 minutes,
+- Running a stage twice with the same seed gives identical outputs. Stage 05 takes about 31 minutes,
   so `tests/test_stage_rerun.py` runs the real stages on a reduced configuration and synthetic
   data, named by the `ECOACOUSTICS_CONFIG` environment variable. Its synthetic test set also
   exercises the test-set cells of stage 05; no test touches the real test set.
@@ -343,13 +343,16 @@ Locally the packages are installed in the global Python 3.13 (no virtual environ
 
 ## Current status and open questions
 
-- Proposal approved (by 7 Nov 2026). Stages 01 (download), 02 (clean, split), 03 (features), the
-  cross-validation part of 05 (supervised, ten seeds, wider tuning ranges: decisions A and D of
-  10 Nov 2026), 05a (same-period check), 05b (LSTM pilot) and 04 (unsupervised, training cuts
-  only, 11 Dec 2026) are done. Decision E was committed and pushed on 11 Dec 2026. **The test
-  set is still locked** (`evaluation.evaluate_test: false`) and stays locked until the author
-  explicitly says otherwise. Next: 06 (figures), then unlock the test set once all settings are
-  final.
+- Proposal approved (by 7 Nov 2026). Stages 01 (download), 02 (clean, split), 03 (features), 05
+  (supervised, ten seeds, wider tuning ranges: decisions A and D of 10 Nov 2026), 05a
+  (same-period check), 05b (LSTM pilot) and 04 (unsupervised, training cuts only, 11 Dec 2026)
+  are done. Decision E was committed and pushed on 11 Dec 2026; the author then unlocked the test
+  set the same day (`evaluation.evaluate_test: true`). Stage 05 scored it once, with the seed,
+  `n_bootstrap` and `ci_level` unchanged (`results/tables/test_results`, `test_gaps`), and every
+  earlier output of stages 02 to 05b came out byte-identical. **Stages 02, 03 and 05 are now
+  frozen**: changing them, the package code they use or their settings would mean using the test
+  set a second time, so any such change, even a bug fix, needs the author's explicit approval.
+  Next: 06 (figures), then the paper and the video.
 - The ten-seed run may be slow or impractical in the course workspace, so the outputs that back
   the results are committed in `results/tables/` and `results/outputs/`.
 - Resolved 11 Dec 2026: the first two digits of the tape id are the recording year (see Data).
