@@ -109,6 +109,10 @@ evaluation:
   # species is the primary result; the one without them is a sensitivity check (decision C,
   # fixed on 10 Nov 2026, before the test set was used).
   doubtful_species: [Bearded_Seal, Long-Finned_Pilot_Whale]
+  # Decision E (fixed on 11 Dec 2026, before the test set was used): a gap whose interval
+  # includes 0 is called practically equivalent only if the whole interval lies within plus or
+  # minus this margin of macro-F1, about one species in 23. Otherwise it is inconclusive.
+  equivalence_margin: 0.04
 
 sensitivity:
   # Stage 05a: how many times the comparison that drops tapes at random is repeated.

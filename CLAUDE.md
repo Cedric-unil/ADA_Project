@@ -37,9 +37,15 @@ language, keep code readable over clever, and ask before making any research cho
   Bedford Whaling Museum." **The audio must never be committed.** `data/raw/` is gitignored; the
   download script plus this licence statement is what the repository contains (requirement 4.15).
 - **Grouping key (confirmed):** `tape_id`, the first five digits of the Watkins file name
-  (`72021005.wav` → tape `72021`), saved in `data/interim/metadata.csv`. The first two digits
-  may encode the recording year (`72` = 1972); **unconfirmed**, check WHOI Technical Report
-  92-31 before using it. Repository upload dates are not recording dates.
+  (`72021005.wav` → tape `72021`), saved in `data/interim/metadata.csv`.
+- **Recording year (confirmed 11 Dec 2026):** WHOI Technical Report 92-31 (Watkins et al. 1992,
+  "Digital Sound Files", p. 30) defines the file name as year (2 digits) + tape number within
+  that year (3 digits) + cut number (3 characters, base 36), and calls the first two digits "the
+  year of the original recording": tape `72021` was recorded in 1972. They are the recording year
+  in the H2 era comparison; no fallback to comparing clusters with tapes is needed. *Caveats for
+  the paper:* the report gives no century, so the prefixes are read as 19xx (in `metadata.csv`
+  they run from 51 to 97, i.e. 1951 to 1997); the exact date (field OBSDATE) is not in the
+  Hugging Face mirror, so only the year is known. Repository upload dates are not recording dates.
 - **After stage 02:** 1,316 cuts, 23 species, 134 tapes (`results/tables/data_flow`,
   `split_summary`). 50 rows (25 audio files) carried two species labels and were dropped.
 - **Known issues:**
@@ -79,7 +85,7 @@ language, keep code readable over clever, and ask before making any research cho
 │   ├── 02_prepare.py         # filtering, metadata, grouped folds saved to file
 │   ├── 03_features.py        # MFCC + deltas per frame, clip-level stats; cached once
 │   ├── 04_unsupervised.ipynb # PCA, GMM (K by BIC), ARI/NMI
-│   ├── 05_supervised.ipynb   # baselines, logistic regression, LSTM on five seeds, comparison
+│   ├── 05_supervised.ipynb   # baselines, logistic regression, LSTM on ten seeds, comparison
 │   ├── 05a_same_period.py    # same-period sensitivity check, training data only
 │   ├── 05b_lstm_pilot.py     # the pilot on validation fold 0 behind the LSTM design
 │   └── 06_figures.ipynb      # every paper figure and table
@@ -115,9 +121,10 @@ function makes the stage depend on every section. Run history and logs live in
    1.5 s are cut at training time from the cached frames (fixed, not tuned, to keep stage 05
    within minutes).
 2. **PCA (11)** on standardized clip-level statistics, not on raw MFCC frames (MFCCs are already
-   decorrelated). Report explained variance.
+   decorrelated). Report explained variance. **Training cuts only (decided 11 Dec 2026):** stage
+   04 fits the scaler, PCA and GMM on the training cuts and never reads the test set.
 3. **GMM (12)**, diagonal covariance, K chosen by BIC over a range; evaluate with ARI and NMI against
-   species, and against tape/era if available.
+   species, and against the recording year (era: the first two digits of the tape id, see Data).
 4. **Baselines (6):** chance (~1/number of classes), majority class, and multinomial logistic
    regression on time-averaged features. All computed in code, never typed in.
    **Sample-rate checks (decided 7 Nov 2026):** keep all 23 species in the main analysis; add a
@@ -137,8 +144,10 @@ function makes the stage depend on every section. Run history and logs live in
    input as the LSTM), and the same LSTM on frames shuffled within each window (isolates
    order). For a given seed both LSTMs start from the same weights and see the same windows in
    the same batches. Implemented in `code/05_supervised.ipynb`.
-6. **Diagnostics:** per-class confusion matrices, learning curve, accuracy vs estimated
-   signal-to-noise ratio, bootstrap 95% interval on the LSTM–baseline macro-F1 gap.
+6. **Diagnostics:** per-class confusion matrices, learning curve, bootstrap 95% interval on the
+   LSTM–baseline macro-F1 gap. **Decided 11 Dec 2026:** the learning curve is the LSTMs' pooled
+   cross-validated macro-F1 per epoch, already saved in `results/outputs/lstm_learning_curves.csv`
+   (no new training). Accuracy vs estimated signal-to-noise ratio is dropped; no code estimates it.
 
 ## Methodological rules (non-negotiable)
 
@@ -162,10 +171,11 @@ function makes the stage depend on every section. Run history and logs live in
   interprets the results. Data or results adjusted to produce an effect are academic misconduct
   (requirement 7.3).
 
-## Decisions after the audit (8 Nov 2026, amended 10 Nov 2026)
+## Decisions after the audit (8 Nov 2026, amended 10 Nov 2026; decision E 11 Dec 2026)
 
-The author took decisions A to C after a read-only audit of the project, and the amendments and
-decision D on 10 Nov 2026, after the cross-validation results and before the test set was used.
+The author took decisions A to C after a read-only audit of the project, the amendments and
+decision D on 10 Nov 2026, after the cross-validation results and before the test set was used,
+and decision E on 11 Dec 2026, also before the test set was used.
 The paper is not written yet, so what it must say is listed here.
 
 - **A. Five LSTM seeds (ten since 10 Nov 2026).** The LSTM and the shuffled control run on the
@@ -187,19 +197,19 @@ The paper is not written yet, so what it must say is listed here.
   as for unrelated runs (SD 0.026, against about 0.023 expected for independent runs).
 - **B. Keep the approved tape split and add a same-period check.** Stage 05a holds out each
   training tape in turn and compares a logistic regression trained on all other tapes, on all but
-  those sharing the first two digits of the held-out tape, and on all but the same number of tapes
-  chosen at random (`same_period_check`, `same_period_overlap`). It uses training data only.
-  *Why:* tapes with close numbers may share a period, trip or equipment, so a split by tape does
+  those sharing the first two digits (the recording year) of the held-out tape, and on all but the
+  same number of tapes chosen at random (`same_period_check`, `same_period_overlap`). It uses
+  training data only.
+  *Why:* tapes from the same year may share a trip or equipment, so a split by tape does
   not make them independent; re-splitting would change the approved design. *The paper must say*
-  that scores probably overstate performance on a new period, and that the first two digits are
-  only possibly the recording year.
+  that scores probably overstate performance on a new period.
   *Amended 10 Nov 2026: B is kept, and the paper must also say* that the check covers the
   logistic regression on whole cuts only (repeating it for the LSTM would take thousands of
   trainings; all models read the same features, so the effect plausibly applies to them, but this
   is untested), and that its scores (leave one tape out, 866 cuts of 18 species) are not on the
-  same scale as the main cross-validated scores and must not be compared with them. Whether the
-  first two digits are the recording year is still to be checked in WHOI Technical Report 92-31
-  (see the open questions below).
+  same scale as the main cross-validated scores and must not be compared with them. The first two
+  digits were confirmed as the recording year on 11 Dec 2026 (WHOI Technical Report 92-31, see
+  Data).
 - **C. Keep both doubtful test tapes and disclose them.** All 3 Bearded Seal test cuts are on tape
   78018, where 6 dropped cuts also carried the Bowhead Whale label; all 9 Long-Finned Pilot Whale
   test cuts are on tape 77028, where 5 dropped cuts also carried the Sperm Whale label. These tapes
@@ -213,7 +223,7 @@ The paper is not written yet, so what it must say is listed here.
   have all their test cuts on a single tape, some have only 1 to 3 test cuts (Harp Seal 1,
   Bottlenose Dolphin 1, Bearded Seal 3), and one species can move macro-F1 by up to 1/23 (about
   0.04), more than the cross-validated gaps. The tape bootstrap will likely give wide intervals;
-  the author decides before unlocking how an interval that includes zero will be reported.
+  decision E fixes how an interval that includes zero is reported.
 - **D. Widen the tuning ranges chosen at their edge (10 Nov 2026).** The LSTMs' number of epochs
   now runs from 1 to 80 (`lstm.max_epochs`, was 40) and the logistic regressions' `C` grid is
   0.01, 0.1, 1, 10, 30 and 100 (`baseline.c_grid`, was 0.01 to 10). *Why:* in the five-seed
@@ -223,6 +233,27 @@ The paper is not written yet, so what it must say is listed here.
   tuning over the other. Decided before the new results were seen; the outcome is reported
   whatever it is. The pilot (stage 05b) keeps its own epochs, as the record of how the design
   was chosen.
+- **E. How the test-set gaps are judged (11 Dec 2026, fixed before unlocking).**
+  - *One primary row.* H1 is judged on one row of `test_gaps` only: Data "All cuts", Species
+    "All species", "LSTM minus Logistic regression (whole cuts)" ("H1 as stated"), marked
+    `Primary` = Yes. The other 11 rows, including "Order alone", are secondary and cannot change
+    the verdict.
+  - *Verdict from the 95% interval.* Above 0: supports H1. Below 0: the logistic regression did
+    better. Includes 0: inconclusive. Report the gap and its interval, and say which gains and
+    losses the test set cannot rule out. Never write "no difference", "the LSTM is slightly
+    better" or "trend".
+  - *Equivalence margin ±0.04* (`evaluation.equivalence_margin`, about one species of 23 in
+    macro-F1). An interval that includes 0 is called "practically equivalent" only if it lies
+    entirely inside the margin; otherwise write "no evidence that order helps", not "spectral
+    shape suffices". An interval that excludes 0 gets its sign verdict even if it also lies
+    inside the margin.
+  - "Share of resamples with first model better" is descriptive, not the probability that H1
+    holds.
+  - Stage 05 adds the `Primary` and `Verdict` columns to `test_gaps`, computed from CI low and CI
+    high by `evaluation.gap_verdict`. The same rule labels every row; only the primary row
+    decides H1.
+  - Decision E is committed and pushed before `evaluation.evaluate_test` is set to true.
+    `n_bootstrap`, `ci_level` and the seed stay unchanged.
 
 ## Binding course requirements (summary; the Requirements PDF wins if in doubt)
 
@@ -308,13 +339,15 @@ Locally the packages are installed in the global Python 3.13 (no virtual environ
   cross-validation part of 05 (supervised, ten seeds, wider tuning ranges: decisions A and D of
   10 Nov 2026), 05a (same-period check) and 05b (LSTM pilot) are done. **The test set is still locked** (`evaluation.evaluate_test: false`) and stays
   locked until the author explicitly says otherwise. Next: stage 04 (unsupervised), then 06
-  (figures), then unlock the test set once all settings are final.
+  (figures), then unlock the test set once all settings are final and decision E is committed
+  and pushed.
 - The ten-seed run may be slow or impractical in the course workspace, so the outputs that back
   the results are committed in `results/tables/` and `results/outputs/`.
-- Open: is the recording year available (first two digits of the tape id)? Needed for the
-  "era" comparison in H2; otherwise compare clusters with tapes. The answer should be in WHOI
-  Technical Report 92-31 ("SOUND database of marine animal vocalizations: structure and
-  operations", Watkins et al., 1992): https://cis.whoi.edu/science/B/whalesounds/WHOI-92-31.pdf,
-  also DTIC ADA256661. On 10 Nov 2026 these sites refused automated access (maintenance page, 403),
-  so the author checks the report by hand.
+- Resolved 11 Dec 2026: the first two digits of the tape id are the recording year (see Data).
+  The author checked by hand WHOI Technical Report 92-31 ("SOUND database of marine animal
+  vocalizations: structure and operations", Watkins et al., 1992), p. 30:
+  https://cis.whoi.edu/science/B/whalesounds/WHOI-92-31.pdf, also DTIC ADA256661. Cite it in the
+  paper.
+- Open: H2 also compares clusters with "equipment", but the mirror has no equipment field. The
+  native sample rate is a possible proxy; the author decides before stage 04 is built.
 - When an open question is resolved, update this file.

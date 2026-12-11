@@ -27,7 +27,7 @@ import soundfile as sf
 import yaml
 
 from ecoacoustics.config import CONFIG_ENV_VAR, REPO_ROOT, load_config
-from ecoacoustics.evaluation import macro_f1
+from ecoacoustics.evaluation import gap_verdict, macro_f1
 from ecoacoustics.io import build_inventory
 
 SPECIES = ["Seal_A", "Whale_B", "Dolphin_C"]
@@ -265,6 +265,26 @@ def test_test_scores_are_reported_with_and_without_doubtful_species(reduced: Red
     ]
     assert row["Macro-F1"].item() == pytest.approx(expected)
     assert row["Macro-F1 SD"].notna().all()
+
+
+def test_test_gaps_mark_one_primary_row_and_give_every_row_a_verdict(reduced: Reduced) -> None:
+    gaps = pd.read_csv(reduced.tables / "test_gaps.csv")
+
+    # Decision E: H1 is judged on this one row only.
+    primary = gaps[gaps["Primary"] == "Yes"]
+    assert len(primary) == 1
+    assert primary[["Data", "Species", "Comparison"]].iloc[0].tolist() == [
+        "All cuts",
+        "All species",
+        "LSTM minus Logistic regression (whole cuts)",
+    ]
+    assert set(gaps["Primary"]) == {"Yes", "No"}
+
+    margin = load_config()["evaluation"]["equivalence_margin"]
+    for _, row in gaps.iterrows():
+        model_a, model_b = row["Comparison"].split(" minus ")
+        expected = gap_verdict(row["CI low"], row["CI high"], margin, model_a, model_b)
+        assert row["Verdict"] == expected
 
 
 def test_a_locked_test_set_writes_no_test_outputs(reduced: Reduced) -> None:

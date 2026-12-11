@@ -131,3 +131,19 @@ def bootstrap_gap(
         "ci_high": float(high),
         "share_a_better": float(np.mean(gaps > 0)),
     }
+
+
+def gap_verdict(ci_low: float, ci_high: float, margin: float, name_a: str, name_b: str) -> str:
+    """The verdict on the gap "A minus B" from its interval (decision E in CLAUDE.md).
+
+    An interval above 0 means A did better and one below 0 that B did better, even if it also
+    lies within ``margin``. An interval that includes 0 is "Practically equivalent" when it lies
+    entirely within plus or minus ``margin``, and "Inconclusive" otherwise.
+    """
+    if ci_low > 0:
+        return f"{name_a} better"
+    if ci_high < 0:
+        return f"{name_b} better"
+    if -margin <= ci_low and ci_high <= margin:
+        return "Practically equivalent"
+    return "Inconclusive"

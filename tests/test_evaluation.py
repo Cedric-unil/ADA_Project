@@ -9,6 +9,7 @@ from ecoacoustics.evaluation import (
     bootstrap_gap,
     chance_scores,
     gap_spread,
+    gap_verdict,
     gaps_by_run,
     macro_f1,
     majority_predictions,
@@ -128,3 +129,20 @@ def test_bootstrap_keeps_whole_groups_together() -> None:
 
     assert result["ci_low"] == pytest.approx(result["gap"])
     assert result["ci_high"] == pytest.approx(result["gap"])
+
+
+@pytest.mark.parametrize(
+    ("ci_low", "ci_high", "verdict"),
+    [
+        (0.01, 0.20, "LSTM better"),  # above 0
+        (0.01, 0.03, "LSTM better"),  # above 0 and inside the margin: the sign decides
+        (-0.20, -0.01, "Logistic regression better"),  # below 0
+        (-0.03, 0.02, "Practically equivalent"),  # includes 0, inside the margin
+        (-0.04, 0.04, "Practically equivalent"),  # the margin itself counts as inside
+        (-0.05, 0.02, "Inconclusive"),  # includes 0, beyond the margin on one side
+        (-0.10, 0.10, "Inconclusive"),
+        (0.0, 0.10, "Inconclusive"),  # touching 0 counts as including it
+    ],
+)
+def test_gap_verdict_follows_decision_e(ci_low: float, ci_high: float, verdict: str) -> None:
+    assert gap_verdict(ci_low, ci_high, 0.04, "LSTM", "Logistic regression") == verdict
