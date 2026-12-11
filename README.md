@@ -44,7 +44,7 @@ Run from the repository root with the environment active. Each stage reads only 
 | Get data | `make data` | `python code/01_get_data.py` | about 2 min, nearly all of it the download |
 | Prepare | `make prepare` | `python code/02_prepare.py` | a few seconds |
 | Features | `make features` | `python code/03_features.py` | about 10 s |
-| Unsupervised | `make unsupervised` | `jupyter nbconvert --to notebook --execute --output-dir results/logs/notebooks code/04_unsupervised.ipynb` | to be measured |
+| Unsupervised | `make unsupervised` | `jupyter nbconvert --to notebook --execute --output-dir results/logs/notebooks code/04_unsupervised.ipynb` | about 10 s |
 | Supervised | `make supervised` | `jupyter nbconvert --to notebook --execute --output-dir results/logs/notebooks code/05_supervised.ipynb` | about 18 min with the test set locked, nearly all of it the LSTMs; longer once it is unlocked (not measured, because the test set is still unused) |
 | Same-period check | `make same_period` | `python code/05a_same_period.py` | about 1 min |
 | LSTM pilot | `make lstm_pilot` | `python code/05b_lstm_pilot.py` | about 1 min |
@@ -58,7 +58,7 @@ All times were measured on one computer with an AMD Ryzen 7 9800X3D CPU (8 cores
 
 - `results/figures/`: every figure in the paper.
 - `results/tables/`: every table in the paper, as `.csv` and `.tex`.
-- `results/outputs/`: the saved outputs that back the results, committed so that they can be checked without re-training: the LSTM learning curves of every seed, the per-cut predictions and the chosen settings. They hold cut ids and species labels, never audio.
+- `results/outputs/`: the saved outputs that back the results, committed so that they can be checked without re-training: the LSTM learning curves of every seed, the per-cut predictions, the chosen settings and the cluster of every training cut. They hold cut ids and species labels, never audio.
 - `results/models/` and `results/logs/`: trained models and run logs, not tracked in git.
 - `data/`: downloaded audio and cached features, not tracked in git. See [data/README.md](data/README.md).
 
@@ -86,6 +86,16 @@ Stage 03 makes these choices, all set in `config.yaml`:
 - Each cut is also summarised by the mean and standard deviation of those 26 numbers over all its frames (52 numbers per cut). The logistic regression and the clustering use these.
 
 Nothing is standardised at this stage: scalers are fitted later, on training data only.
+
+## How the clusters are compared
+
+Stage 04 asks whether clusters found without labels recover species (hypothesis H2), with settings in `config.yaml` (`unsupervised`):
+
+- It uses the 1,113 training cuts only; the test set is never read.
+- The 52 clip-level statistics are standardised and reduced by PCA to the fewest components that explain 95% of the variance (32 of the 52). The scaler and the PCA are fitted on the training cuts. `results/tables/pca_variance` lists every component.
+- A Gaussian mixture with diagonal covariance is fitted for every number of clusters from 2 to 40, each keeping the best of 5 starting points from the seed in `config.yaml`. The number with the lowest BIC is kept (`results/tables/gmm_bic`).
+- The clusters are compared with three labellings of the same cuts: species, recording year, and native sample rate, a proxy for the recording equipment (`results/tables/cluster_agreement`). Agreement is measured by ARI, NMI and AMI. ARI and AMI are corrected for chance, so random clusters score 0. NMI is not, so it grows with the number of categories (23 species, 35 years, 24 sample rates); AMI makes the three labellings comparable. NMI and AMI use the arithmetic mean of the two entropies.
+- `results/outputs/cluster_assignments.csv` gives each training cut's cluster and first two principal components.
 
 ## How the models are compared
 

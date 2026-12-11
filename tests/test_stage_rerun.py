@@ -38,6 +38,7 @@ RATES = {"Seal_A": 16000, "Whale_B": 32000, "Dolphin_C": 8000}
 STAGES = [
     "02_prepare.py",
     "03_features.py",
+    "04_unsupervised.ipynb",
     "05_supervised.ipynb",
     "05a_same_period.py",
     "05b_lstm_pilot.py",
@@ -88,6 +89,7 @@ def _reduced_config(root: Path, evaluate_test: bool) -> dict[str, Any]:
         "test_fraction": 0.25,
         "n_cv_folds": 2,
     }
+    config["unsupervised"] |= {"gmm_k_min": 2, "gmm_k_max": 4, "gmm_n_init": 1}
     config["baseline"] |= {"c_grid": [1.0, 10.0], "max_iter": 500}
     config["lstm"] |= {
         "hidden_size": 4,
@@ -194,6 +196,10 @@ def test_running_the_stages_twice_gives_identical_outputs(reduced: Reduced) -> N
     expected = {
         "interim/metadata.csv",
         "features/frames.npy",
+        "tables/pca_variance.csv",
+        "tables/gmm_bic.csv",
+        "tables/cluster_agreement.csv",
+        "outputs/cluster_assignments.csv",
         "tables/cv_results.csv",
         "tables/cv_seed_gaps.csv",
         "tables/test_results.csv",
@@ -209,6 +215,24 @@ def test_running_the_stages_twice_gives_identical_outputs(reduced: Reduced) -> N
     }
     assert expected <= reduced.first.keys()
     assert reduced.first == reduced.second
+
+
+def test_unsupervised_stage_reads_only_training_cuts(reduced: Reduced) -> None:
+    meta = pd.read_csv(reduced.base / "interim" / "metadata.csv", dtype={"cut_id": str})
+    clusters = pd.read_csv(reduced.outputs / "cluster_assignments.csv", dtype={"cut_id": str})
+    agreement = pd.read_csv(reduced.tables / "cluster_agreement.csv")
+    bic = pd.read_csv(reduced.tables / "gmm_bic.csv")
+
+    # Every training cut gets a cluster, and no test cut does.
+    assert sorted(clusters["cut_id"]) == sorted(meta.loc[meta["split"] == "train", "cut_id"])
+    assert agreement["Compared with"].tolist() == [
+        "Species",
+        "Recording year",
+        "Native sample rate",
+    ]
+    assert bic["K"].tolist() == [2, 3, 4]
+    assert clusters["cluster"].nunique() <= bic.loc[bic["BIC"].idxmin(), "K"]
+    assert set(clusters["recording_year"]) <= set(range(1960, 1973))
 
 
 def test_lstm_scores_report_the_mean_and_spread_over_the_seeds(reduced: Reduced) -> None:

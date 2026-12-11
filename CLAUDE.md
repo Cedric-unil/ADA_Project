@@ -78,7 +78,7 @@ language, keep code readable over clever, and ask before making any research cho
 │   ├── interim/              # inventory.csv, metadata.csv (split + folds), excluded.csv
 │   └── features/             # cached MFCC frames and clip statistics (never committed)
 ├── src/ecoacoustics/         # importable package: config, io, splits, features,
-│                             #   models, evaluation, sensitivity, plotting, utils;
+│                             #   models, evaluation, sensitivity, clustering, plotting, utils;
 │                             #   pipeline (find/run stages, out-of-date checks), menu (window)
 ├── code/                     # thin numbered stages; each loads the previous stage's output
 │   ├── 01_get_data.py
@@ -124,7 +124,12 @@ function makes the stage depend on every section. Run history and logs live in
    decorrelated). Report explained variance. **Training cuts only (decided 11 Dec 2026):** stage
    04 fits the scaler, PCA and GMM on the training cuts and never reads the test set.
 3. **GMM (12)**, diagonal covariance, K chosen by BIC over a range; evaluate with ARI and NMI against
-   species, and against the recording year (era: the first two digits of the tape id, see Data).
+   species, against the recording year (era: the first two digits of the tape id, see Data) and
+   against the native sample rate, a proxy for equipment (decided 11 Dec 2026). **AMI added
+   (11 Dec 2026):** NMI is not corrected for chance and grows with the number of categories (23
+   species, 35 years, 24 sample rates among the training cuts); AMI is, like ARI, so it makes the
+   three comparable. NMI and AMI use arithmetic averaging. Implemented in
+   `code/04_unsupervised.ipynb` with `src/ecoacoustics/clustering.py`.
 4. **Baselines (6):** chance (~1/number of classes), majority class, and multinomial logistic
    regression on time-averaged features. All computed in code, never typed in.
    **Sample-rate checks (decided 7 Nov 2026):** keep all 23 species in the main analysis; add a
@@ -304,7 +309,8 @@ The paper is not written yet, so what it must say is listed here.
 ## Tests (`tests/`)
 
 - No group (recording) appears in more than one fold.
-- Scalers/PCA are fitted on training indices only. PCA joins these tests with stage 04.
+- Scalers/PCA are fitted on training indices only (PCA: `tests/test_clustering.py`), and stage 04
+  writes clusters for training cuts only (`tests/test_stage_rerun.py`).
 - Feature shapes are as expected for a known clip length.
 - Running a stage twice with the same seed gives identical outputs. Stage 05 takes about 18 minutes,
   so `tests/test_stage_rerun.py` runs the real stages on a reduced configuration and synthetic
@@ -337,10 +343,11 @@ Locally the packages are installed in the global Python 3.13 (no virtual environ
 
 - Proposal approved (by 7 Nov 2026). Stages 01 (download), 02 (clean, split), 03 (features), the
   cross-validation part of 05 (supervised, ten seeds, wider tuning ranges: decisions A and D of
-  10 Nov 2026), 05a (same-period check) and 05b (LSTM pilot) are done. **The test set is still locked** (`evaluation.evaluate_test: false`) and stays
-  locked until the author explicitly says otherwise. Next: stage 04 (unsupervised), then 06
-  (figures), then unlock the test set once all settings are final and decision E is committed
-  and pushed.
+  10 Nov 2026), 05a (same-period check), 05b (LSTM pilot) and 04 (unsupervised, training cuts
+  only, 11 Dec 2026) are done. Decision E was committed and pushed on 11 Dec 2026. **The test
+  set is still locked** (`evaluation.evaluate_test: false`) and stays locked until the author
+  explicitly says otherwise. Next: 06 (figures), then unlock the test set once all settings are
+  final.
 - The ten-seed run may be slow or impractical in the course workspace, so the outputs that back
   the results are committed in `results/tables/` and `results/outputs/`.
 - Resolved 11 Dec 2026: the first two digits of the tape id are the recording year (see Data).
@@ -348,6 +355,7 @@ Locally the packages are installed in the global Python 3.13 (no virtual environ
   vocalizations: structure and operations", Watkins et al., 1992), p. 30:
   https://cis.whoi.edu/science/B/whalesounds/WHOI-92-31.pdf, also DTIC ADA256661. Cite it in the
   paper.
-- Open: H2 also compares clusters with "equipment", but the mirror has no equipment field. The
-  native sample rate is a possible proxy; the author decides before stage 04 is built.
+- Resolved 11 Dec 2026: the mirror has no equipment field, so H2 uses the native sample rate as
+  a proxy for equipment. *The paper must say* it is a proxy (the rate at which a cut was
+  digitised), not the equipment itself.
 - When an open question is resolved, update this file.
