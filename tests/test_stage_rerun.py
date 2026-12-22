@@ -42,7 +42,9 @@ STAGES = [
     "05_supervised.ipynb",
     "05a_same_period.py",
     "05b_lstm_pilot.py",
+    "06_figures.ipynb",
 ]
+FIGURES = ["lstm_learning_curve", "test_gap_intervals", "confusion_test", "clustering"]
 
 
 def _wav_bytes(seconds: float, rate: int, frequency: float, rng: np.random.Generator) -> bytes:
@@ -170,8 +172,15 @@ class Reduced:
         )
         self.tables = self.root / "tables"
         self.outputs = self.root / "outputs"
+        self.figures = self.root / "figures"
         self.notebooks = self.root / "executed"
-        self.folders = (base / "interim", base / "features", self.tables, self.outputs)
+        self.folders = (
+            base / "interim",
+            base / "features",
+            self.tables,
+            self.outputs,
+            self.figures,
+        )
         self.first: dict[str, str] = {}
         self.second: dict[str, str] = {}
 
@@ -213,6 +222,7 @@ def test_running_the_stages_twice_gives_identical_outputs(reduced: Reduced) -> N
         "outputs/chosen_settings.json",
         "outputs/test_predictions.csv",
         "outputs/lstm_pilot_curves.csv",
+        *(f"figures/{name}.{kind}" for name in FIGURES for kind in ("pdf", "png")),
     }
     assert expected <= reduced.first.keys()
     assert reduced.first == reduced.second
@@ -322,11 +332,15 @@ def test_a_locked_test_set_writes_no_test_outputs(reduced: Reduced) -> None:
     root = reduced.base / "locked"
     config_path = _write_config(_reduced_config(root, evaluate_test=False), root / "config.yaml")
 
-    _run_stage("05_supervised.ipynb", config_path, root / "executed")
+    for stage in ("04_unsupervised.ipynb", "05_supervised.ipynb", "06_figures.ipynb"):
+        _run_stage(stage, config_path, root / "executed")
 
     written = {file.name for file in root.rglob("*") if file.is_file()}
     assert "cv_results.csv" in written
     assert not {name for name in written if name.startswith("test_")}
+    # Stage 06 draws only the figures that need no test set.
+    figures = {file.stem for file in (root / "figures").iterdir()}
+    assert figures == {"lstm_learning_curve", "clustering"}
     # The cross-validation does not depend on the test set being unlocked.
     locked = (root / "tables" / "cv_results.csv").read_bytes()
     assert locked == (reduced.tables / "cv_results.csv").read_bytes()

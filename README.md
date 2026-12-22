@@ -48,7 +48,7 @@ Run from the repository root with the environment active. Each stage reads only 
 | Supervised | `make supervised` | `jupyter nbconvert --to notebook --execute --output-dir results/logs/notebooks code/05_supervised.ipynb` | about 31 min, nearly all of it the LSTMs: about 20 min of cross-validation, then about 11 min to train on all training cuts and score the test set |
 | Same-period check | `make same_period` | `python code/05a_same_period.py` | about 1 min |
 | LSTM pilot | `make lstm_pilot` | `python code/05b_lstm_pilot.py` | about 1 min |
-| Figures | `make figures` | `jupyter nbconvert --to notebook --execute --output-dir results/logs/notebooks code/06_figures.ipynb` | to be measured |
+| Figures | `make figures` | `jupyter nbconvert --to notebook --execute --output-dir results/logs/notebooks code/06_figures.ipynb` | a few seconds |
 
 All times were measured on one computer with an AMD Ryzen 7 9800X3D CPU (8 cores, 16 threads) and no GPU.
 
@@ -56,7 +56,7 @@ All times were measured on one computer with an AMD Ryzen 7 9800X3D CPU (8 cores
 
 ## Outputs
 
-- `results/figures/`: every figure in the paper.
+- `results/figures/`: every figure in the paper, as `.pdf` and `.png` (see [How the figures are drawn](#how-the-figures-are-drawn)).
 - `results/tables/`: every table in the paper, as `.csv` and `.tex`.
 - `results/outputs/`: the saved outputs that back the results, committed so that they can be checked without re-training: the LSTM learning curves of every seed, the per-cut predictions, the chosen settings and the cluster of every training cut. They hold cut ids and species labels, never audio.
 - `results/models/` and `results/logs/`: trained models and run logs, not tracked in git.
@@ -123,6 +123,17 @@ Stage 05 compares seven models, with settings in `config.yaml`:
 - **Test set.** It is used once, when `evaluation.evaluate_test` is set to true; the author set it on 11 Dec 2026, after decision E was committed and pushed. Gaps in macro-F1 get a 95% bootstrap interval that resamples whole test tapes, with the spread of the paired gap across seeds. Every score and gap is reported with all species, which is the primary result, and again without Bearded Seal and Long-Finned Pilot Whale, whose labels are doubtful, as a sensitivity check; the comparison is also repeated on the cuts recorded at 16 kHz or above. The test set is small: 17 of the 23 species have all their test cuts on one tape, so its intervals are expected to be wide.
 - **How the test gaps are judged** (fixed on 11 Dec 2026, before the test set was used). H1 is judged on one row of `results/tables/test_gaps` only: the LSTM minus the logistic regression on whole cuts, with all cuts and all species (column `Primary`). Its 95% interval gives the verdict (column `Verdict`): above 0 supports H1, below 0 means the logistic regression did better, and an interval that includes 0 is inconclusive, unless it lies entirely within ±0.04 (about one species in 23, `evaluation.equivalence_margin`), when the two models are practically equivalent. The same rule labels the other rows, which are secondary and cannot change the verdict on H1. The share of resamples in which the first model is better is descriptive, not the probability that H1 holds.
 - **Same-period check.** Whole tapes are kept apart, but tapes from the same recording year may share a trip or equipment. Stage 05a holds out each training tape in turn and compares a logistic regression trained on all other tapes, on all but those sharing the first two digits (the recording year) of the held-out tape, and on all but the same number of tapes chosen at random (`results/tables/same_period_check`). It uses training data only, and the logistic regression on whole cuts only; its scores (one tape held out at a time, 18 species) are not on the same scale as the main cross-validated scores. Macro-F1 falls further when the tapes from the same year are dropped than when the same number of tapes are dropped at random, so the main scores probably overstate performance on a new period.
+
+## How the figures are drawn
+
+Stage 06 draws the figures from the results that stages 04 and 05 saved in `results/tables/` and `results/outputs/`. It trains nothing and reads no audio or features, so it runs from a fresh clone without the data, and drawing a figure twice gives the same bytes.
+
+- `lstm_learning_curve`: the cross-validated macro-F1 of the LSTM and of the shuffled LSTM after every epoch, the mean over the ten seeds with a band from the lowest to the highest seed, the epochs each one chose, and the cross-validated scores of the two logistic regressions as dashed reference lines.
+- `test_gap_intervals`: every gap in `results/tables/test_gaps` with its 95% interval, the line at 0 and the ±0.04 equivalence margin of decision E; the primary comparison for H1 is blue, the others grey.
+- `confusion_test`: test-set confusion matrices of the logistic regression on whole cuts and of the LSTM, with all cuts. Each row gives the share of a species' test cuts predicted as each species; the LSTM's counts are added over its ten seeds, which averages them.
+- `clustering`: the BIC of the Gaussian mixture for every number of clusters, and the cumulative share of the variance explained by the principal components, with the 95% that PCA keeps.
+
+The two test-set figures are drawn only once the test set is unlocked. The colours come from one palette, with blue and orange checked to stay distinct under colour-vision deficiency, and every series is also named in a legend or a label.
 
 ## Data source and licence
 

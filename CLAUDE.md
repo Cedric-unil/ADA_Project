@@ -78,7 +78,8 @@ language, keep code readable over clever, and ask before making any research cho
 │   ├── interim/              # inventory.csv, metadata.csv (split + folds), excluded.csv
 │   └── features/             # cached MFCC frames and clip statistics (never committed)
 ├── src/ecoacoustics/         # importable package: config, io, splits, features,
-│                             #   models, evaluation, sensitivity, clustering, plotting, utils;
+│                             #   models, evaluation, sensitivity, clustering, plotting,
+│                             #   figures (style and helpers of stage 06 only), utils;
 │                             #   pipeline (find/run stages, out-of-date checks), menu (window)
 ├── code/                     # thin numbered stages; each loads the previous stage's output
 │   ├── 01_get_data.py
@@ -88,7 +89,7 @@ language, keep code readable over clever, and ask before making any research cho
 │   ├── 05_supervised.ipynb   # baselines, logistic regression, LSTM on ten seeds, comparison
 │   ├── 05a_same_period.py    # same-period sensitivity check, training data only
 │   ├── 05b_lstm_pilot.py     # the pilot on validation fold 0 behind the LSTM design
-│   └── 06_figures.ipynb      # every paper figure and table
+│   └── 06_figures.ipynb      # every paper figure, drawn from the saved results only
 ├── results/
 │   ├── figures/              # committed
 │   ├── tables/               # committed, .csv and .tex
@@ -352,7 +353,9 @@ Locally the packages are installed in the global Python 3.13 (no virtual environ
   earlier output of stages 02 to 05b came out byte-identical. **Stages 02, 03 and 05 are now
   frozen**: changing them, the package code they use or their settings would mean using the test
   set a second time, so any such change, even a bug fix, needs the author's explicit approval.
-  Next: 06 (figures), then the paper and the video.
+  Stage 06 (figures, 11 Dec 2026) reads only the saved results; its style and helpers live in
+  `src/ecoacoustics/figures.py`, which no earlier stage imports, so figure changes never touch
+  the frozen stages. Next: the paper and the video.
 - The ten-seed run may be slow or impractical in the course workspace, so the outputs that back
   the results are committed in `results/tables/` and `results/outputs/`.
 - Resolved 11 Dec 2026: the first two digits of the tape id are the recording year (see Data).
