@@ -25,8 +25,8 @@ from sklearn.mixture import GaussianMixture
 from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-# NMI and AMI divide the mutual information by the average of the two entropies. Stated here so
-# that the paper can name it.
+# NMI and AMI divide the mutual information by an average of the two entropies. The kind of
+# average changes the scores, so it is named here.
 AVERAGE_METHOD = "arithmetic"
 
 

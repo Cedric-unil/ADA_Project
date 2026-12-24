@@ -1,7 +1,7 @@
 # Generated with Claude Code (Anthropic): run the pipeline stages in order.
 # Every stage target goes through run.py, which finds the numbered stages in code/ by itself, so
 # `make all` includes any stage added there. Stage targets name stages by name, not number, so
-# they survive renumbering. Stage 02 needs a confirmed grouping key in config.yaml. Stage 05
+# they survive renumbering. Stage 02 needs prepare.grouping_key to be set in config.yaml. Stage 05
 # reads the test set only when evaluation.evaluate_test is true.
 
 PYTHON ?= python

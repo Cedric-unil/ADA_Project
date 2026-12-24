@@ -40,7 +40,7 @@ def test_pca_keeps_the_fewest_components_that_reach_the_share() -> None:
 
 
 def test_scaler_and_pca_are_fitted_on_the_given_rows_only() -> None:
-    # Required by CLAUDE.md: scalers and PCA are fitted on training data only.
+    # Fitting the scaler or the PCA on other rows would leak held-out data into the model.
     x_train, _ = _blobs(30, seed=0)
     x_other, _ = _blobs(5, seed=1)
     extreme = 1000 * x_other

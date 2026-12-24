@@ -1,6 +1,8 @@
 # Generated with Claude Code (Anthropic): single source of paths, seeds and hyperparameters.
 # All paths are relative to the repository root.
-# Hyperparameters are starting values. Tune them by cross-validation on the training set only.
+# Three settings are chosen from the ranges below, on the training set only: the penalty C and the
+# LSTMs' number of epochs (stage 05, by cross-validation) and the number of clusters (stage 04, by
+# BIC). Every other setting is fixed.
 
 seed: 42
 
@@ -59,7 +61,7 @@ unsupervised:
 
 baseline:
   # Inverse penalty strength C, tuned on pooled cross-validated macro-F1. Widened from
-  # [0.01, 0.1, 1.0, 10.0] by decision D (10 Nov 2026), because 10 was chosen at the edge.
+  # [0.01, 0.1, 1.0, 10.0] on 10 Nov 2026, because 10, the edge of that range, had been chosen.
   c_grid: [0.01, 0.1, 1.0, 10.0, 30.0, 100.0]
   max_iter: 2000
 
@@ -77,8 +79,8 @@ lstm:
   learning_rate: 0.003
   # Each epoch shows the model one randomly placed window of every training cut. Each model
   # keeps the number of epochs, from 1 to max_epochs, with the best macro-F1 on its validation
-  # curve averaged over the seeds. Widened from 40 by decision D (10 Nov 2026), because the
-  # LSTM chose 38 of 40 epochs, at the edge of the range.
+  # curve averaged over the seeds. Raised from 40 on 10 Nov 2026, because the LSTM had chosen
+  # 38 of 40 epochs, at the edge of the range.
   max_epochs: 80
   # CPU threads for each LSTM training. Fixed because the same seed gives different results on a
   # different number of threads, through rounding. A different CPU may still differ slightly.
@@ -90,12 +92,13 @@ lstm:
   n_jobs: 4
   # The LSTM and its shuffled control are trained on the same seeds: the seed at the top of this
   # file, then the next integers. The seed alone moved the best macro-F1 by 0.017, more than the
-  # gap being measured between the two models. Raised from 5 to 10 by decision A (10 Nov 2026).
+  # gap being measured between the two models. Raised from 5 to 10 on 10 Nov 2026.
   n_seeds: 10
 
 evaluation:
-  # Keep false until hyperparameters are frozen. The test set is then used once.
-  # Set to true on 11 Dec 2026 by the author, after decision E was committed and pushed.
+  # Stage 05 scores the test set only when this is true. It was set to true on 11 Dec 2026, once
+  # every setting and the rule for judging the gaps (equivalence_margin below) were final, so
+  # that the test set is used only once.
   evaluate_test: true
   n_bootstrap: 2000
   ci_level: 0.95
@@ -107,12 +110,12 @@ evaluation:
   # Test scores are reported with and without these species. All their test cuts are on tapes
   # 78018 and 77028, where other cuts (dropped in stage 02) also carried a second species label,
   # so these tapes may hold both species and their labels are doubtful. The report with all
-  # species is the primary result; the one without them is a sensitivity check (decision C,
-  # fixed on 10 Nov 2026, before the test set was used).
+  # species is the primary result; the one without them is a sensitivity check (fixed on
+  # 10 Nov 2026, before the test set was used).
   doubtful_species: [Bearded_Seal, Long-Finned_Pilot_Whale]
-  # Decision E (fixed on 11 Dec 2026, before the test set was used): a gap whose interval
-  # includes 0 is called practically equivalent only if the whole interval lies within plus or
-  # minus this margin of macro-F1, about one species in 23. Otherwise it is inconclusive.
+  # Fixed on 11 Dec 2026, before the test set was used: a gap whose interval includes 0 is
+  # called practically equivalent only if the whole interval lies within plus or minus this
+  # margin of macro-F1, about one species in 23. Otherwise it is inconclusive.
   equivalence_margin: 0.04
 
 sensitivity:

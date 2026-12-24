@@ -70,8 +70,9 @@ def gap_spread(y_true: np.ndarray, runs_a: np.ndarray, runs_b: np.ndarray) -> di
 def balanced_weights(labels: np.ndarray, n_classes: int) -> np.ndarray:
     """One weight per class, so that every class carries the same total weight in training.
 
-    A class with ``n_k`` of ``n`` examples gets ``n / (n_classes * n_k)``, the rule scikit-learn
-    calls "balanced". Classes without examples get weight 0.
+    A class with ``n_k`` of the ``n`` examples gets ``n / (m * n_k)``, where ``m`` is the number
+    of classes that have examples. scikit-learn calls this rule "balanced". Classes without
+    examples get weight 0.
     """
     counts = np.bincount(labels, minlength=n_classes)
     weights = np.zeros(n_classes)
@@ -134,11 +135,12 @@ def bootstrap_gap(
 
 
 def gap_verdict(ci_low: float, ci_high: float, margin: float, name_a: str, name_b: str) -> str:
-    """The verdict on the gap "A minus B" from its interval (decision E in CLAUDE.md).
+    """The verdict on the gap "A minus B" from its interval.
 
     An interval above 0 means A did better and one below 0 that B did better, even if it also
     lies within ``margin``. An interval that includes 0 is "Practically equivalent" when it lies
-    entirely within plus or minus ``margin``, and "Inconclusive" otherwise.
+    entirely within plus or minus ``margin``, and "Inconclusive" otherwise. This rule was fixed
+    before the test set was used.
     """
     if ci_low > 0:
         return f"{name_a} better"

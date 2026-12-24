@@ -222,7 +222,8 @@ def test_lstm_can_read_the_last_output_for_the_pilot() -> None:
 
 
 def test_logistic_scaler_is_fitted_on_training_rows_only() -> None:
-    # Required by CLAUDE.md. The PCA of stage 04 has its own test in test_clustering.py.
+    # Fitting the scaler on the evaluated rows would leak them into the model. The PCA of stage 04
+    # has its own test in test_clustering.py.
     rng = np.random.default_rng(0)
     x_train = rng.normal(size=(60, 3))
     y_train = (x_train[:, 0] > 0).astype(int)

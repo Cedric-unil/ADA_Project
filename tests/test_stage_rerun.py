@@ -311,7 +311,7 @@ def test_test_scores_are_reported_with_and_without_doubtful_species(reduced: Red
 def test_test_gaps_mark_one_primary_row_and_give_every_row_a_verdict(reduced: Reduced) -> None:
     gaps = pd.read_csv(reduced.tables / "test_gaps.csv")
 
-    # Decision E: H1 is judged on this one row only.
+    # Hypothesis H1 is judged on this one row only.
     primary = gaps[gaps["Primary"] == "Yes"]
     assert len(primary) == 1
     assert primary[["Data", "Species", "Comparison"]].iloc[0].tolist() == [
