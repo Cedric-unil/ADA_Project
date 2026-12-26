@@ -1,7 +1,7 @@
 <!-- Generated with Claude Code (Anthropic): explain the contents of the data folder. -->
 # Data
 
-Everything in this folder except this file is gitignored and is rebuilt by the pipeline. **The audio must never be committed:** the licence allows personal or academic use only and forbids reposting.
+The three tables in `interim/` are committed: they describe the cuts and hold no audio. `raw/` and `features/` are gitignored. The pipeline rebuilds all three folders. **The audio must never be committed:** the licence allows personal or academic use only and forbids reposting.
 
 | Folder | Written by | Contents |
 |---|---|---|
@@ -15,4 +15,4 @@ Everything in this folder except this file is gitignored and is rebuilt by the p
 
 The files in `features/` follow the row order of `interim/metadata.csv`. Read them with `ecoacoustics.features.load_frames` and `load_clip_stats`, which refuse a cache made with settings other than those in `config.yaml`.
 
-Run `make data` or `python code/01_get_data.py` to download the audio. See the main README for the source and licence.
+Run `make data` or `python code/01_get_data.py` to download the audio. This needs approved access to the dataset: see "Data source and licence" in the [main README](../README.md#data-source-and-licence).

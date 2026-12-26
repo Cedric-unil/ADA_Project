@@ -5,6 +5,10 @@
 
 This project asks whether species identity in marine mammal calls is carried mainly by spectral shape or whether temporal structure adds information, by comparing a logistic regression on time-averaged MFCC statistics with a small LSTM on MFCC sequences. It also tests whether clusters found without labels recover species, using the Watkins Marine Mammal Sound Database, with a held-out test set and cross-validation folds grouped by recording tape.
 
+## Recording
+
+A presentation of about 15 minutes: [watch the recording](https://drive.google.com/drive/folders/17LqLuWbhq_0fjYLXNXF8biqUEEdFXC0T).
+
 ## Install
 
 Requires Python 3.13. From the repository root:
@@ -37,7 +41,7 @@ Each run is logged in `results/logs/runs/`, along with the history used to decid
 
 ## What to run, in order
 
-Run from the repository root with the environment active. Each stage reads only what earlier stages saved.
+Run from the repository root with the environment active. Each stage reads only what earlier stages saved. The "Get data" step needs approved access to the dataset first: see [Data source and licence](#data-source-and-licence).
 
 | Stage | Command | Equivalent without Make | Approximate time |
 |---|---|---|---|
@@ -60,7 +64,8 @@ All times were measured on one computer with an AMD Ryzen 7 9800X3D CPU (8 cores
 - `results/tables/`: every table in the paper, as `.csv` and `.tex`.
 - `results/outputs/`: the saved outputs that back the results, committed so that they can be checked without re-training: the LSTM learning curves of every seed, the per-cut predictions, the chosen settings and the cluster of every training cut. They hold cut ids and species labels, never audio.
 - `results/models/` and `results/logs/`: trained models and run logs, not tracked in git.
-- `data/`: downloaded audio and cached features, not tracked in git. See [data/README.md](data/README.md).
+- `data/interim/`: three tables without audio, committed: `inventory.csv` (every cut), `metadata.csv` (the cuts kept, with their split and fold) and `excluded.csv` (the cuts dropped, with the reason).
+- `data/raw/` and `data/features/`: downloaded audio and cached features, not tracked in git. See [data/README.md](data/README.md).
 
 ## How the data are cleaned and split
 
@@ -138,6 +143,16 @@ The two test-set figures are drawn only once the test set is unlocked. The colou
 ## Data source and licence
 
 The data are the "best of" cuts of the Watkins Marine Mammal Sound Database, downloaded from the Hugging Face mirror [`confit/wmms-parquet`](https://huggingface.co/datasets/confit/wmms-parquet) at the revision pinned in `config.yaml`. The mirror's card also points to an [archive.org copy](https://archive.org/details/watkins_202104) of the database.
+
+**Access.** The mirror needs a free Hugging Face account and an access request, which the dataset owner approves by hand, so approval can take time. To download the data:
+
+1. Create an account on [huggingface.co](https://huggingface.co/join).
+2. Request access on the [dataset page](https://huggingface.co/datasets/confit/wmms-parquet).
+3. Wait for the owner's approval.
+4. Run `hf auth login` and sign in with that account.
+5. Run `python code/01_get_data.py` (about 1.2 GB).
+
+Without access, the tables and figures can still be checked from the saved results in `results/`.
 
 The card declares 16 kHz, but the stored WAV files keep their native sample rates, from 600 Hz to 166.6 kHz.
 

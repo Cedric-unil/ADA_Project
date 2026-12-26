@@ -73,9 +73,10 @@ language, keep code readable over clever, and ask before making any research cho
 ├── Makefile                  # make data / features / analysis / figures / all, via run.py
 ├── AI_USAGE.md               # running log of AI assistance (feeds the paper appendix)
 ├── .gitignore
-├── data/                     # gitignored except data/README.md
+├── data/                     # gitignored except data/README.md and the interim/ tables
 │   ├── raw/                  # downloaded Parquet files with the audio (never committed)
-│   ├── interim/              # inventory.csv, metadata.csv (split + folds), excluded.csv
+│   ├── interim/              # committed, no audio: inventory.csv, metadata.csv (split + folds),
+│   │                         #   excluded.csv
 │   └── features/             # cached MFCC frames and clip statistics (never committed)
 ├── src/ecoacoustics/         # importable package: config, io, splits, features,
 │                             #   models, evaluation, sensitivity, clustering, plotting,

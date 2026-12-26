@@ -1,6 +1,8 @@
 # Generated with Claude Code (Anthropic): ignore data, caches, checkpoints, environments and editor settings.
 
-# Data: the audio must never be committed (the licence forbids reposting).
+# Data: the audio must never be committed (the licence forbids reposting). Three tables without
+# audio are tracked all the same, added with `git add -f`: inventory.csv, metadata.csv and
+# excluded.csv in data/interim/.
 data/*
 !data/README.md
 
